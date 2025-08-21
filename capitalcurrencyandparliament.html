@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>আন্তর্জাতিক বিষয়াবলি কুইজ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Bengali:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #1a202c, #2d3748);
+            min-height: 100vh;
+            font-family: 'Noto Serif Bengali', serif;
+            color: #e2e8f0;
+        }
+        .quiz-container {
+            max-width: 800px;
+            margin: 2rem auto;
+            padding: 2rem;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 1rem;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+        .question {
+            margin-bottom: 1.5rem;
+        }
+        .option {
+            display: block;
+            padding: 0.75rem;
+            margin: 0.5rem 0;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 0.5rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .option input {
+            margin-right: 0.5rem;
+        }
+        .result-container {
+            display: none;
+            margin-top: 2rem;
+            padding: 1rem;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 0.5rem;
+        }
+        .correct {
+            background: #10b981 !important;
+            color: white;
+        }
+        .incorrect {
+            background: #ef4444 !important;
+            color: white;
+        }
+        h1, h2 {
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-container">
+        <h1 class="text-3xl font-bold text-center mb-6">আর্ন্তজাতিক বিষয়াবলি</h1>
+        <h2 class="text-xl text-center mb-4">টপিকস: বিভিন্ন দেশের রাজধানী, মুদ্রা ও আইনসভা</h2>
+        <div id="quiz">
+            </div>
+        <button onclick="submitQuiz()" class="mt-4 px-6 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition">কুইজ জমা দিন</button>
+        <div id="result" class="result-container">
+            <h2 class="text-2xl font-bold">আপনার স্কোর: <span id="score"></span>/50</h2>
+            <div id="correct-answers"></div>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            { question: "দক্ষিণ আফ্রিকার আইনি রাজধানী কোনটি?", options: ["প্রিটোরিয়া", "কেপ টাউন", "ব্লুমফন্টেইন", "ডারবান"], correct: 1 },
+            { question: "ভ্যাটিকান সিটি কোন মুদ্রা ব্যবহার করে?", options: ["ভ্যাটিকান লিরা", "ইউরো", "সুইস ফ্রাঙ্ক", "ইতালীয় লিরা"], correct: 1 },
+            { question: "কোন দেশের আইনসভার উচ্চকক্ষের নাম 'সিনেট'?", options: ["যুক্তরাজ্য", "জাপান", "ফ্রান্স", "ইতালি"], correct: 2 },
+            { question: "কোন দেশের মুদ্রার নাম 'ক্রোনা'?", options: ["সুইডেন", "ডেনমার্ক", "নরওয়ে", "সবগুলো"], correct: 3 },
+            { question: "বলিভিয়ার প্রশাসনিক রাজধানী কোনটি?", options: ["সুক্রে", "লা পাজ", "সান্তা ক্রুজ", "কচাবাম্বা"], correct: 1 },
+            { question: "ফরাসি গিয়ানা কোন দেশের উপনিবেশ ছিল?", options: ["স্পেন", "পর্তুগাল", "নেদারল্যান্ডস", "ফ্রান্স"], correct: 3 },
+            { question: "মিশরের আইনসভার নাম কী?", options: ["পিপলস অ্যাসেম্বলি", "হাউস অফ রিপ্রেজেন্টেটিভস", "ফেডারেল অ্যাসেম্বলি", "মজলিস"], correct: 1 },
+            { question: "সুইজারল্যান্ডের রাজধানীর নাম কী?", options: ["জেনেভা", "জুরিখ", "বার্ন", "লুসান"], correct: 2 },
+            { question: "ক্যাম্বোডিয়ার মুদ্রার নাম কী?", options: ["রিয়েল", "বাথ", "কিয়াত", "ডং"], correct: 0 },
+            { question: "আফগানিস্তানের আইনসভার নাম কী?", options: ["উলেসি জিরগা", "লয়া জিরগা", "মজলিস", "জাতেয়াজ"], correct: 1 },
+            { question: "নেদারল্যান্ডসের সরকারের কেন্দ্র কোথায় অবস্থিত?", options: ["আমস্টারডাম", "হেগ", "রটারডাম", "উইট্রেখট"], correct: 1 },
+            { question: "কোন দেশের আইনসভার নাম 'সেজম'?", options: ["চেক প্রজাতন্ত্র", "পোল্যান্ড", "স্লোভাকিয়া", "রাশিয়া"], correct: 1 },
+            { question: "জর্ডানের রাজধানীর নাম কী?", options: ["আম্মান", "বৈরুত", "দামাস্কাস", "বাগদাদ"], correct: 0 },
+            { question: "মালদ্বীপের মুদ্রার নাম কী?", options: ["রুফিয়াহ", "রুপিয়াহ", "রুপি", "ডলার"], correct: 0 },
+            { question: "ইসরায়েলের আইনসভার নাম কী?", options: ["সিনেট", "কংগ্রেস", "নেসেট", "ডুমা"], correct: 2 },
+            { question: "সেন্ট্রাল আফ্রিকান রিপাবলিকের রাজধানী কী?", options: ["ব্রাজাভিল", "কিনশাসা", "বাংগুই", "লুয়ান্ডা"], correct: 2 },
+            { question: "কোন দেশের মুদ্রার নাম 'ডিনার'?", options: ["ইরাক", "জর্ডান", "সার্বিয়া", "সবগুলো"], correct: 3 },
+            { question: "আলজেরিয়ার রাজধানীর নাম কী?", options: ["তিউনিস", "ত্রিপোলি", "আলজিয়ার্স", "রাবাত"], correct: 2 },
+            { question: "ব্রাজিলের আইনসভার নাম কী?", options: ["কংগ্রেস", "পার্লামেন্ট", "ফেডারেল অ্যাসেম্বলি", "সেনেট"], correct: 0 },
+            { question: "কেনিয়ার মুদ্রার নাম কী?", options: ["শিলিং", "ফ্রাংক", "দিনার", "ডলার"], correct: 0 },
+            { question: "পেরুর আইনসভার নাম কী?", options: ["সিনেট", "কংগ্রেস", "পার্লামেন্ট", "ডায়েট"], correct: 1 },
+            { question: "আইসল্যান্ডের রাজধানীর নাম কী?", options: ["অসলো", "কোপেনহেগেন", "রেইকিয়াভিক", "স্টকহোম"], correct: 2 },
+            { question: "গ্রীসের মুদ্রার নাম কী?", options: ["দ্রাখমা", "ইউরো", "পাউন্ড", "লিরা"], correct: 1 },
+            { question: "আয়ারল্যান্ডের আইনসভার নাম কী?", options: ["ওয়েস্টমিনস্টার", "ওয়েরিস", "আইরিশ পার্লামেন্ট", "পার্লামেন্ট"], correct: 2 },
+            { question: "মিশরের আইনসভার উচ্চকক্ষের নাম কী?", options: ["শূরা কাউন্সিল", "হাউজ অফ রিপ্রেজেন্টেটিভস", "পিপলস অ্যাসেম্বলি", "সেনেট"], correct: 0 },
+            { question: "আর্মেনিয়ার রাজধানীর নাম কী?", options: ["তিবলিসি", "বাকু", "ইয়েরেভান", "আঙ্কারা"], correct: 2 },
+            { question: "ভিয়েতনামের মুদ্রার নাম কী?", options: ["ডং", "ডং", "ডং", "ডং"], correct: 0 },
+            { question: "ডেনমার্কের আইনসভার নাম কী?", options: ["পার্লামেন্ট", "ফোকোকে", "রিগসড্যাগ", "স্টোর্টিং"], correct: 1 },
+            { question: "পেরুর মুদ্রার নাম কী?", options: ["সল", "পেসো", "ফ্রাংক", "ডলার"], correct: 0 },
+            { question: "হাঙ্গেরির রাজধানীর নাম কী?", options: ["প্রাগ", "বুদাপেস্ট", "ভিয়েনা", "ওয়ারশ"], correct: 1 },
+            { question: "ফিলিপাইনের মুদ্রার নাম কী?", options: ["পেসো", "রুপি", "রিংগিট", "ডলার"], correct: 0 },
+            { question: "নেদারল্যান্ডসের আইনসভার নাম কী?", options: ["পার্লামেন্ট", "স্টেটস জেনারেল", "সিনেট", "মজলিস"], correct: 1 },
+            { question: "ভেনেজুয়েলার রাজধানীর নাম কী?", options: ["কারাকাস", "লিমা", "কিটো", "বোগোটা"], correct: 0 },
+            { question: "সুইজারল্যান্ডের মুদ্রার নাম কী?", options: ["সুইস ফ্রাঙ্ক", "ইউরো", "মার্ক", "পাউন্ড"], correct: 0 },
+            { question: "পাকিস্তানের আইনসভার উচ্চকক্ষের নাম কী?", options: ["সিনেট", "ন্যাশনাল অ্যাসেম্বলি", "মজলিস", "ডায়েট"], correct: 0 },
+            { question: "ফিনল্যান্ডের রাজধানীর নাম কী?", options: ["স্টকহোম", "অসলো", "হেলসিঙ্কি", "কোপেনহেগেন"], correct: 2 },
+            { question: "থাইল্যান্ডের মুদ্রার নাম কী?", options: ["ডং", "কিয়াত", "বাথ", "রিংগিট"], correct: 2 },
+            { question: "ইউক্রেনের আইনসভার নাম কী?", options: ["রাডা", "ভার্খোভনা রাদা", "ডুমা", "সেজম"], correct: 1 },
+            { question: "আয়ারল্যান্ডের মুদ্রার নাম কী?", options: ["ইউরো", "পাউন্ড", "ফ্রাঙ্ক", "শিলিং"], correct: 0 },
+            { question: "মিশরের আইনসভার নাম কী?", options: ["হাউজ অফ রিপ্রেজেন্টেটিভস", "সেনেট", "শূরা কাউন্সিল", "পিপলস অ্যাসেম্বলি"], correct: 0 },
+            { question: "আর্জেন্টিনার আইনসভার নাম কী?", options: ["কংগ্রেস", "পার্লামেন্ট", "ডায়েট", "ফেডারেল অ্যাসেম্বলি"], correct: 0 },
+            { question: "লেবাননের মুদ্রার নাম কী?", options: ["পাউন্ড", "লীরা", "ফ্রাঙ্ক", "ডলার"], correct: 0 },
+            { question: "চিলির রাজধানীর নাম কী?", options: ["সান্তিয়াগো", "লিমা", "বুয়েনোস আইরেস", "লা পাজ"], correct: 0 },
+            { question: "সুইডেনের আইনসভার নাম কী?", options: ["রিক্সড্যাগ", "ফোকোকে", "স্টোর্টিং", "রিগসড্যাগ"], correct: 0 },
+            { question: "কঙ্গো প্রজাতন্ত্রের মুদ্রার নাম কী?", options: ["কঙ্গোলিজ ফ্রাংক", "আফ্রিকান ফ্রাংক", "কঙ্গো দিনার", "ইউরো"], correct: 1 },
+            { question: "পেরুর রাজধানীর নাম কী?", options: ["কুইটো", "লিমা", "বোগোটা", "কারাকাস"], correct: 1 },
+            { question: "কিউবার আইনসভার নাম কী?", options: ["ন্যাশনাল অ্যাসেম্বলি", "কংগ্রেস", "পিপলস অ্যাসেম্বলি", "মজলিস"], correct: 2 },
+            { question: "ইথিওপিয়ার রাজধানীর নাম কী?", options: ["আদ্দিস আবাবা", "আসমারা", "মোম্বাসা", "নাইরোবি"], correct: 0 },
+            { question: "দক্ষিণ কোরিয়ার মুদ্রার নাম কী?", options: ["উওন", "ইয়েন", "রেনমিনবি", "ডং"], correct: 0 }
+        ];
+
+        function loadQuiz() {
+            const quizDiv = document.getElementById('quiz');
+            questions.forEach((q, index) => {
+                const questionDiv = document.createElement('div');
+                questionDiv.className = 'question';
+                questionDiv.innerHTML = `
+                    <h3 class="text-lg font-semibold mb-2">${index + 1}. ${q.question}</h3>
+                    ${q.options.map((option, i) => `
+                        <label class="option">
+                            <input type="radio" name="q${index}" value="${i}">
+                            ${option}
+                        </label>
+                    `).join('')}
+                `;
+                quizDiv.appendChild(questionDiv);
+            });
+        }
+
+        function submitQuiz() {
+            let score = 0;
+            const resultDiv = document.getElementById('result');
+            const correctAnswersDiv = document.getElementById('correct-answers');
+            correctAnswersDiv.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                const selected = document.querySelector(`input[name="q${index}"]:checked`);
+                const questionDiv = document.getElementsByClassName('question')[index];
+                const options = questionDiv.getElementsByClassName('option');
+
+                if (selected && parseInt(selected.value) === q.correct) {
+                    score++;
+                    options[q.correct].classList.add('correct');
+                } else {
+                    if (selected) {
+                        options[parseInt(selected.value)].classList.add('incorrect');
+                    }
+                    options[q.correct].classList.add('correct');
+                }
+
+                const answerDiv = document.createElement('div');
+                answerDiv.innerHTML = `<p><strong>${index + 1}. ${q.question}</strong><br>সঠিক উত্তর: ${q.options[q.correct]}</p>`;
+                correctAnswersDiv.appendChild(answerDiv);
+            });
+
+            document.getElementById('score').textContent = score;
+            resultDiv.style.display = 'block';
+            window.scrollTo(0, document.body.scrollHeight);
+        }
+
+        loadQuiz();
+    </script>
+</body>
+</html>
